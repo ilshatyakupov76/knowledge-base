@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Управление проектами</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 12px;
+        }
+
+        .topbar a {
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .project-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 14px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 16px;
+            margin-bottom: 12px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(180px, 1fr));
+            gap: 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+            gap: 10px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            color: white;
+            font-size: 14px;
+        }
+
+        .btn-primary { background: #2563eb; }
+        .btn-primary:hover { background: #1d4ed8; }
+
+        .btn-success { background: #059669; }
+        .btn-success:hover { background: #047857; }
+
+        .btn-danger { background: #dc2626; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        .btn-secondary { background: #4b5563; }
+        .btn-secondary:hover { background: #374151; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .functionality-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .muted {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .small-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .info-box {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e5e7eb;
+            margin: 18px 0;
+        }
+
+        @media (max-width: 900px) {
+            .grid-4, .grid-2, .small-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Управление проектами</h1>
+            <div class="muted">Добавление, редактирование и удаление проектов и функциональностей</div>
+        </div>
+        <a href="/">Вернуться к поиску</a>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Добавить новый проект</div>
+        <form method="post" action="/projects/create">
+            <div class="grid-4">
+                <div class="field">
+                    <label>Название проекта</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="field">
+                    <label>Отрасль</label>
+                    <input type="text" name="industry" required>
+                </div>
+                <div class="field">
+                    <label>Платформа</label>
+                    <input type="text" name="platform" required>
+                </div>
+                <div class="field">
+                    <label>Продукт платформы</label>
+                    <input type="text" name="product" required>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-success" type="submit">Создать проект</button>
+            </div>
+        </form>
+    </div>
+
+    {% if projects|length == 0 %}
+        <div class="card">Проектов пока нет.</div>
+    {% endif %}
+
+    {% for project in projects %}
+    <div class="card">
+        <div class="project-title">{{ project.name }}</div>
+
+        <div class="info-box">
+            <b>Отрасль:</b> {{ project.industry }} |
+            <b>Платформа:</b> {{ project.platform }} |
+            <b>Продукт:</b> {{ project.product }}
+        </div>
+
+        <div class="section-title">Редактировать проект</div>
+        <form method="post" action="/projects/{{ project.id }}/update">
+            <div class="grid-4">
+                <div class="field">
+                    <label>Название проекта</label>
+                    <input type="text" name="name" value="{{ project.name }}" required>
+                </div>
+                <div class="field">
+                    <label>Отрасль</label>
+                    <input type="text" name="industry" value="{{ project.industry }}" required>
+                </div>
+                <div class="field">
+                    <label>Платформа</label>
+                    <input type="text" name="platform" value="{{ project.platform }}" required>
+                </div>
+                <div class="field">
+                    <label>Продукт платформы</label>
+                    <input type="text" name="product" value="{{ project.product }}" required>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" type="submit">Сохранить проект</button>
+            </div>
+        </form>
+
+        <form method="post" action="/projects/{{ project.id }}/delete" onsubmit="return confirm('Удалить проект и все его функциональности?');">
+            <div class="actions">
+                <button class="btn btn-danger" type="submit">Удалить проект</button>
+            </div>
+        </form>
+
+        <hr>
+
+        <div class="section-title">Функциональности проекта</div>
+
+        {% if project.functionalities|length == 0 %}
+            <div class="muted">У проекта пока нет функциональностей.</div>
+        {% endif %}
+
+        {% for f in project.functionalities %}
+        <div class="functionality-card">
+            <form method="post" action="/functionalities/{{ f.id }}/update">
+                <div class="grid-2">
+                    <div class="field">
+                        <label>Название функциональности</label>
+                        <input type="text" name="name" value="{{ f.name }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Стек разработки</label>
+                        <input type="text" name="tech_stack" value="{{ f.tech_stack }}" required>
+                    </div>
+                </div>
+
+                <div class="field" style="margin-top: 10px;">
+                    <label>Описание</label>
+                    <textarea name="description">{{ f.description or "" }}</textarea>
+                </div>
+
+                <div class="small-grid">
+                    <div class="field">
+                        <label>Аналитика, ч.</label>
+                        <input type="number" step="0.1" name="analysis_effort" value="{{ f.analysis_effort }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Разработка, ч.</label>
+                        <input type="number" step="0.1" name="development_effort" value="{{ f.development_effort }}" required>
+                    </div>
+                    <div class="field">
+                        <label>Тестирование, ч.</label>
+                        <input type="number" step="0.1" name="testing_effort" value="{{ f.testing_effort }}" required>
+                    </div>
+                    <div class="field">
+                        <label>ID</label>
+                        <input type="text" value="{{ f.id }}" disabled>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" type="submit">Сохранить функциональность</button>
+                </div>
+            </form>
+
+            <form method="post" action="/functionalities/{{ f.id }}/delete" onsubmit="return confirm('Удалить функциональность?');">
+                <div class="actions">
+                    <button class="btn btn-danger" type="submit">Удалить функциональность</button>
+                </div>
+            </form>
+        </div>
+        {% endfor %}
+
+        <hr>
+
+        <div class="section-title">Добавить функциональность</div>
+        <form method="post" action="/projects/{{ project.id }}/functionalities/create">
+            <div class="grid-2">
+                <div class="field">
+                    <label>Название функциональности</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="field">
+                    <label>Стек разработки</label>
+                    <input type="text" name="tech_stack" required>
+                </div>
+            </div>
+
+            <div class="field" style="margin-top: 10px;">
+                <label>Описание</label>
+                <textarea name="description"></textarea>
+            </div>
+
+            <div class="small-grid">
+                <div class="field">
+                    <label>Аналитика, ч.</label>
+                    <input type="number" step="0.1" name="analysis_effort" required>
+                </div>
+                <div class="field">
+                    <label>Разработка, ч.</label>
+                    <input type="number" step="0.1" name="development_effort" required>
+                </div>
+                <div class="field">
+                    <label>Тестирование, ч.</label>
+                    <input type="number" step="0.1" name="testing_effort" required>
+                </div>
+                <div class="field">
+                    <label>ID проекта</label>
+                    <input type="text" value="{{ project.id }}" disabled>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-success" type="submit">Добавить функциональность</button>
+            </div>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+</body>
+</html>

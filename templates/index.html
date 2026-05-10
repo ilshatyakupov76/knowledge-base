@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>База знаний проектов</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .topbar a {
+            text-decoration: none;
+            background: #111827;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+        h1 {
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            outline: none;
+        }
+        button {
+            padding: 14px 18px;
+            font-size: 16px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .results-info {
+            margin-bottom: 16px;
+            color: #374151;
+        }
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+        .score {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .section-title {
+            font-weight: bold;
+            margin-top: 14px;
+            margin-bottom: 8px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+        .field {
+            background: #f9fafb;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+        }
+        .label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+        .value {
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .empty {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            color: #6b7280;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h1>База знаний по проектам</h1>
+            <div class="subtitle">Поиск похожих функциональностей по всем проектам</div>
+        </div>
+        <a href="/admin">Управление проектами</a>
+    </div>
+
+    <div class="search-box">
+        <input
+            id="searchInput"
+            type="text"
+            placeholder="Например: учет рабочего времени, интеграция с бухгалтерией, аналитические отчеты..."
+        />
+        <button onclick="search()">Найти</button>
+    </div>
+
+    <div class="results-info" id="resultsInfo"></div>
+    <div id="results"></div>
+</div>
+
+<script>
+    async function search() {
+        const query = document.getElementById("searchInput").value.trim();
+        const resultsDiv = document.getElementById("results");
+        const resultsInfo = document.getElementById("resultsInfo");
+
+        resultsDiv.innerHTML = "";
+        resultsInfo.innerHTML = "";
+
+        if (!query) {
+            resultsDiv.innerHTML = '<div class="empty">Введите название функциональности для поиска.</div>';
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/search?query=${encodeURIComponent(query)}`);
+            const data = await response.json();
+
+            resultsInfo.innerHTML = `Найдено совпадений: <b>${data.count}</b>`;
+
+            if (!data.results || data.results.length === 0) {
+                resultsDiv.innerHTML = '<div class="empty">Совпадений не найдено.</div>';
+                return;
+            }
+
+            data.results.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "card";
+
+                card.innerHTML = `
+                    <div class="score">Совпадение: ${item.match_score}%</div>
+
+                    <div class="section-title">Функциональность</div>
+                    <div class="grid">
+                        <div class="field">
+                            <div class="label">Название</div>
+                            <div class="value">${item.functionality_name}</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Стек разработки</div>
+                            <div class="value">${item.tech_stack}</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Трудозатраты на аналитику</div>
+                            <div class="value">${item.analysis_effort} ч.</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Трудозатраты на разработку</div>
+                            <div class="value">${item.development_effort} ч.</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Трудозатраты на тестирование</div>
+                            <div class="value">${item.testing_effort} ч.</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Описание</div>
+                            <div class="value">${item.functionality_description || "-"}</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Проект</div>
+                    <div class="grid">
+                        <div class="field">
+                            <div class="label">Проект</div>
+                            <div class="value">${item.project.name}</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Отрасль</div>
+                            <div class="value">${item.project.industry}</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Платформа</div>
+                            <div class="value">${item.project.platform}</div>
+                        </div>
+                        <div class="field">
+                            <div class="label">Продукт платформы</div>
+                            <div class="value">${item.project.product}</div>
+                        </div>
+                    </div>
+                `;
+
+                resultsDiv.appendChild(card);
+            });
+        } catch (error) {
+            resultsDiv.innerHTML = '<div class="empty">Ошибка при выполнении поиска.</div>';
+        }
+    }
+
+    document.getElementById("searchInput").addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            search();
+        }
+    });
+</script>
+</body>
+</html>
